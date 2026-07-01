@@ -21,7 +21,10 @@ import {
   Volume2,
   VolumeX,
   PlusCircle,
-  HelpCircle
+  GraduationCap,
+  Sun,
+  Moon,
+  Home
 } from 'lucide-react';
 
 // Web Audio API Sound Generator for Interactive Wow Factor
@@ -35,7 +38,6 @@ const playSound = (type, soundEnabled) => {
     gain.connect(ctx.destination);
 
     if (type === 'beep') {
-      // Short scanning beep
       osc.type = 'sine';
       osc.frequency.setValueAtTime(950, ctx.currentTime);
       gain.gain.setValueAtTime(0.08, ctx.currentTime);
@@ -43,7 +45,6 @@ const playSound = (type, soundEnabled) => {
       osc.start();
       osc.stop(ctx.currentTime + 0.08);
     } else if (type === 'sms') {
-      // Double message chime
       osc.type = 'sine';
       osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
       gain.gain.setValueAtTime(0.12, ctx.currentTime);
@@ -63,7 +64,6 @@ const playSound = (type, soundEnabled) => {
       osc.stop(ctx.currentTime + 0.25);
       osc2.stop(ctx.currentTime + 0.35);
     } else if (type === 'success') {
-      // High pitched double beep
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
       osc.frequency.exponentialRampToValueAtTime(1046.50, ctx.currentTime + 0.15); // C6
@@ -72,7 +72,6 @@ const playSound = (type, soundEnabled) => {
       osc.start();
       osc.stop(ctx.currentTime + 0.2);
     } else if (type === 'error') {
-      // Low buzz
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(130, ctx.currentTime);
       gain.gain.setValueAtTime(0.1, ctx.currentTime);
@@ -85,7 +84,14 @@ const playSound = (type, soundEnabled) => {
   }
 };
 
-// Initial state with mock exeat records
+// Seed student profiles for testing
+const studentSessions = [
+  { name: "Alex Johnson", matricNo: "H20/ENG/045", roomNo: "Hall 3, Room 204", parentPhone: "+234 812 345 6789" },
+  { name: "Sarah Adebayo", matricNo: "H20/SCI/112", roomNo: "Hall 1, Room 102", parentPhone: "+234 901 234 5678" },
+  { name: "Michael Okafor", matricNo: "H19/BUSS/089", roomNo: "Hall 4, Room 311", parentPhone: "+234 803 987 6543" }
+];
+
+// Initial state with mock exeat records mapping to new lifecycle
 const initialExeats = [
   {
     id: "EXT-8291",
@@ -94,14 +100,15 @@ const initialExeats = [
     roomNo: "Hall 3, Room 204",
     destination: "Lagos Island, Lagos",
     reason: "Severe dental checkup and brief family visit",
-    departureDate: "2026-06-20",
+    departureDate: "2026-07-05",
     departureTime: "08:00",
-    returnDate: "2026-06-24",
+    returnDate: "2026-07-08",
     returnTime: "18:00",
     parentPhone: "+234 812 345 6789",
-    status: "Pending",
-    createdAt: "2026-06-18 09:30",
-    rejectionComment: ""
+    status: "Pending HOD",
+    createdAt: "2026-07-01 09:30",
+    rejectionComment: "",
+    rejectedBy: "" // 'HOD' or 'Student Affairs'
   },
   {
     id: "EXT-4029",
@@ -109,15 +116,16 @@ const initialExeats = [
     matricNo: "H20/SCI/112",
     roomNo: "Hall 1, Room 102",
     destination: "Garki Area, Abuja",
-    reason: "Immediate sister's wedding ceremony and family gathering",
-    departureDate: "2026-06-19",
+    reason: "Sister's wedding ceremony and family gathering",
+    departureDate: "2026-07-04",
     departureTime: "09:00",
-    returnDate: "2026-06-23",
+    returnDate: "2026-07-07",
     returnTime: "17:00",
     parentPhone: "+234 901 234 5678",
-    status: "Approved",
-    createdAt: "2026-06-17 14:10",
-    rejectionComment: ""
+    status: "Approved by HOD",
+    createdAt: "2026-06-30 14:10",
+    rejectionComment: "",
+    rejectedBy: ""
   },
   {
     id: "EXT-9102",
@@ -125,43 +133,77 @@ const initialExeats = [
     matricNo: "H19/BUSS/089",
     roomNo: "Hall 4, Room 311",
     destination: "Ring Road, Ibadan",
-    reason: "Representing university at the National Student Robotics Summit",
-    departureDate: "2026-06-18",
+    reason: "University Academic Robotics Summit presentation representation",
+    departureDate: "2026-07-02",
     departureTime: "07:30",
-    returnDate: "2026-06-21",
+    returnDate: "2026-07-04",
     returnTime: "16:00",
     parentPhone: "+234 803 987 6543",
-    status: "Checked Out",
-    createdAt: "2026-06-16 11:22",
-    rejectionComment: ""
+    status: "Approved",
+    createdAt: "2026-06-29 11:22",
+    rejectionComment: "",
+    rejectedBy: ""
   },
   {
     id: "EXT-3382",
-    studentName: "Emily Chen",
-    matricNo: "H21/MED/004",
-    roomNo: "Hall 2, Room 015",
+    studentName: "Alex Johnson",
+    matricNo: "H20/ENG/045",
+    roomNo: "Hall 3, Room 204",
     destination: "Trans-Ekulu, Enugu",
     reason: "Specialist optometrist checkup and medical tests",
-    departureDate: "2026-06-15",
+    departureDate: "2026-06-25",
     departureTime: "10:00",
-    returnDate: "2026-06-15",
+    returnDate: "2026-06-28",
     returnTime: "18:00",
-    parentPhone: "+234 705 444 8888",
+    parentPhone: "+234 812 345 6789",
+    status: "Checked Out",
+    createdAt: "2026-06-24 08:30",
+    rejectionComment: "",
+    rejectedBy: ""
+  },
+  {
+    id: "EXT-1104",
+    studentName: "Alex Johnson",
+    matricNo: "H20/ENG/045",
+    roomNo: "Hall 3, Room 204",
+    destination: "Ikeja, Lagos",
+    reason: "Off-campus passport registration renewal",
+    departureDate: "2026-06-20",
+    departureTime: "08:00",
+    returnDate: "2026-06-20",
+    returnTime: "17:00",
+    parentPhone: "+234 812 345 6789",
     status: "Checked In",
-    createdAt: "2026-06-15 08:30",
-    rejectionComment: ""
+    createdAt: "2026-06-19 15:40",
+    rejectionComment: "",
+    rejectedBy: ""
+  },
+  {
+    id: "EXT-5521",
+    studentName: "Alex Johnson",
+    matricNo: "H20/ENG/045",
+    roomNo: "Hall 3, Room 204",
+    destination: "Lekki, Lagos",
+    reason: "Family gathering event",
+    departureDate: "2026-06-22",
+    departureTime: "09:00",
+    returnDate: "2026-06-23",
+    returnTime: "18:00",
+    parentPhone: "+234 812 345 6789",
+    status: "Rejected by HOD",
+    createdAt: "2026-06-21 10:15",
+    rejectionComment: "Incomplete departmental academic clearance for exam week.",
+    rejectedBy: "HOD"
   }
 ];
 
-// Beautiful Mock QR Code Drawing Component using custom deterministic blocks
+// Deterministic SVG QR Code Generator
 const QRCodeMock = ({ value }) => {
-  // Generate a mock QR grid based on character hashes of the ID to look authentic
   const gridCells = [];
   const hash = value.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
   for (let i = 0; i < 9; i++) {
     for (let j = 0; j < 9; j++) {
       const isFilled = ((i * j + hash) % 3 === 0) || ((i + j) % 5 === 0);
-      // Keep outer borders and center logo area relatively clean
       if (i > 2 && i < 6 && j > 2 && j < 6) continue;
       if (isFilled) {
         gridCells.push({ x: 25 + i * 5, y: 25 + j * 5 });
@@ -172,26 +214,21 @@ const QRCodeMock = ({ value }) => {
   return (
     <div className="relative p-4 bg-white rounded-2xl shadow-inner flex flex-col items-center justify-center border-4 border-indigo-500/20">
       <svg className="w-44 h-44 text-slate-900" viewBox="0 0 100 100">
-        {/* Finder pattern 1 (Top Left) */}
+        {/* Finders */}
         <rect x="5" y="5" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="4" />
         <rect x="10" y="10" width="10" height="10" fill="currentColor" />
-        {/* Finder pattern 2 (Top Right) */}
         <rect x="75" y="5" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="4" />
         <rect x="80" y="10" width="10" height="10" fill="currentColor" />
-        {/* Finder pattern 3 (Bottom Left) */}
         <rect x="5" y="75" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="4" />
         <rect x="10" y="80" width="10" height="10" fill="currentColor" />
-        
-        {/* Center Graphic */}
+        {/* Center Logo */}
         <rect x="42" y="42" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <circle cx="50" cy="50" r="5" fill="#6366f1" />
-        
-        {/* Render Generated Grid */}
+        {/* Grid Cells */}
         {gridCells.map((cell, idx) => (
           <rect key={idx} x={cell.x} y={cell.y} width="3.5" height="3.5" fill="currentColor" rx="0.5" />
         ))}
       </svg>
-      {/* Scanning effect line overlay */}
       <div className="absolute inset-0 rounded-2xl pointer-events-none overflow-hidden">
         <div className="scanner-laser"></div>
       </div>
@@ -201,36 +238,59 @@ const QRCodeMock = ({ value }) => {
 
 export default function App() {
   const [exeats, setExeats] = useState(initialExeats);
-  const [activeRole, setActiveRole] = useState('Student'); // 'Student', 'Warden', 'Security'
+  const [activeRole, setActiveRole] = useState('Student'); // Student, HOD, Student Affairs, Security
+  const [theme, setTheme] = useState('dark'); // dark, light
   const [toasts, setToasts] = useState([]);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
-  // Student specific state
-  const [studentProfile, setStudentProfile] = useState({
-    name: "Alex Johnson",
-    matricNo: "H20/ENG/045",
-    roomNo: "Hall 3, Room 204",
-    parentPhone: "+234 812 345 6789"
-  });
+  // Active student session profile (simulates login state)
+  const [currentSessionIndex, setCurrentSessionIndex] = useState(0);
+  const activeStudent = studentSessions[currentSessionIndex];
+
+  // Dynamic form state (pre-filled from active session but editable/mandatory inputs)
+  const [fullName, setFullName] = useState(activeStudent.name);
+  const [matricNo, setMatricNo] = useState(activeStudent.matricNo);
+  const [hostelRoom, setHostelRoom] = useState(activeStudent.roomNo);
+  const [parentPhone, setParentPhone] = useState(activeStudent.parentPhone);
+  
   const [newDestination, setNewDestination] = useState('');
   const [newReason, setNewReason] = useState('');
   const [newDepDate, setNewDepDate] = useState('');
   const [newDepTime, setNewDepTime] = useState('08:00');
   const [newRetDate, setNewRetDate] = useState('');
   const [newRetTime, setNewRetTime] = useState('18:00');
+  
   const [selectedExeatPass, setSelectedExeatPass] = useState(null);
 
-  // Warden specific state
+  // Modal comments triggers
   const [rejectingExeatId, setRejectingExeatId] = useState(null);
+  const [rejectorRole, setRejectorRole] = useState(''); // 'HOD' or 'Student Affairs'
   const [rejectionReason, setRejectionReason] = useState('');
 
-  // Security officer state
+  // Security officer scanning state
   const [scanQuery, setScanQuery] = useState('');
   const [scannedExeat, setScannedExeat] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
   const [scanMessage, setScanMessage] = useState('');
 
-  // Handle toast notification creation
+  // Update form inputs when simulated student login changes
+  useEffect(() => {
+    setFullName(activeStudent.name);
+    setMatricNo(activeStudent.matricNo);
+    setHostelRoom(activeStudent.roomNo);
+    setParentPhone(activeStudent.parentPhone);
+  }, [currentSessionIndex]);
+
+  // Handle document level theme changes
+  useEffect(() => {
+    if (theme === 'light') {
+      document.body.classList.add('light-theme');
+    } else {
+      document.body.classList.remove('light-theme');
+    }
+  }, [theme]);
+
+  // Dispatch toast notification
   const triggerSMSToast = (exeat, actionType) => {
     playSound('sms', soundEnabled);
     const timestamp = new Date().toLocaleString([], { hour: '2-digit', minute: '2-digit' });
@@ -251,8 +311,6 @@ export default function App() {
     };
 
     setToasts((prev) => [newToast, ...prev]);
-
-    // Auto dismiss after 10 seconds
     setTimeout(() => {
       setToasts((prev) => prev.filter(t => t.id !== newToast.id));
     }, 10000);
@@ -262,17 +320,16 @@ export default function App() {
     setToasts((prev) => prev.filter(t => t.id !== id));
   };
 
-  // Student Form Submission
+  // Submit Leave Form
   const handleRequestExeat = (e) => {
     e.preventDefault();
 
-    if (!newDestination || !newReason || !newDepDate || !newRetDate) {
+    if (!fullName || !matricNo || !hostelRoom || !parentPhone || !newDestination || !newReason || !newDepDate || !newRetDate) {
       playSound('error', soundEnabled);
-      alert("Please fill out all fields.");
+      alert("Please fill out all mandatory fields.");
       return;
     }
 
-    // Verify date ordering
     const depTimeStr = `${newDepDate}T${newDepTime}`;
     const retTimeStr = `${newRetDate}T${newRetTime}`;
     if (new Date(depTimeStr) >= new Date(retTimeStr)) {
@@ -283,33 +340,45 @@ export default function App() {
 
     const newExeat = {
       id: `EXT-${Math.floor(1000 + Math.random() * 9000)}`,
-      studentName: studentProfile.name,
-      matricNo: studentProfile.matricNo,
-      roomNo: studentProfile.roomNo,
+      studentName: fullName,
+      matricNo: matricNo,
+      roomNo: hostelRoom,
       destination: newDestination,
       reason: newReason,
       departureDate: newDepDate,
       departureTime: newDepTime,
       returnDate: newRetDate,
       returnTime: newRetTime,
-      parentPhone: studentProfile.parentPhone,
-      status: "Pending",
+      parentPhone: parentPhone,
+      status: "Pending HOD", // Lifecycle starts at HOD level
       createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      rejectionComment: ""
+      rejectionComment: "",
+      rejectedBy: ""
     };
 
     setExeats([newExeat, ...exeats]);
     playSound('success', soundEnabled);
     
-    // Reset inputs
+    // Clear dynamic inputs
     setNewDestination('');
     setNewReason('');
     setNewDepDate('');
     setNewRetDate('');
   };
 
-  // Warden Actions
-  const handleApproveExeat = (id) => {
+  // HOD Approval Action
+  const handleHODApprove = (id) => {
+    setExeats(exeats.map(ex => {
+      if (ex.id === id) {
+        playSound('success', soundEnabled);
+        return { ...ex, status: 'Approved by HOD' };
+      }
+      return ex;
+    }));
+  };
+
+  // Student Affairs Approval Action
+  const handleStudentAffairsApprove = (id) => {
     setExeats(exeats.map(ex => {
       if (ex.id === id) {
         playSound('success', soundEnabled);
@@ -319,27 +388,35 @@ export default function App() {
     }));
   };
 
-  const openRejectionModal = (id) => {
+  // Rejection Comment Handlers
+  const openRejectionModal = (id, role) => {
     setRejectingExeatId(id);
+    setRejectorRole(role);
     setRejectionReason('');
   };
 
   const submitRejection = () => {
     if (!rejectionReason.trim()) {
-      alert("Please provide a rejection comment.");
+      alert("Please provide a reason for rejection.");
       return;
     }
     setExeats(exeats.map(ex => {
       if (ex.id === rejectingExeatId) {
         playSound('error', soundEnabled);
-        return { ...ex, status: 'Rejected', rejectionComment: rejectionReason };
+        const finalStatus = rejectorRole === 'HOD' ? 'Rejected by HOD' : 'Rejected by Student Affairs';
+        return { 
+          ...ex, 
+          status: finalStatus, 
+          rejectionComment: rejectionReason,
+          rejectedBy: rejectorRole 
+        };
       }
       return ex;
     }));
     setRejectingExeatId(null);
   };
 
-  // Security Scanning Simulation
+  // Security Scan Simulator
   const handleScanCode = (idToScan) => {
     const id = idToScan || scanQuery;
     if (!id) return;
@@ -349,7 +426,6 @@ export default function App() {
     setScanMessage("Initializing scan check...");
     playSound('beep', soundEnabled);
 
-    // Simulate 800ms laser scan delay
     setTimeout(() => {
       const match = exeats.find(ex => ex.id.toLowerCase() === id.trim().toLowerCase());
       setIsScanning(false);
@@ -372,7 +448,6 @@ export default function App() {
       if (ex.id === id) {
         const updated = { ...ex, status: 'Checked Out' };
         triggerSMSToast(updated, 'CHECKOUT');
-        // Update scanned view dynamically
         setScannedExeat(updated);
         return updated;
       }
@@ -388,7 +463,6 @@ export default function App() {
       if (ex.id === id) {
         const updated = { ...ex, status: 'Checked In' };
         triggerSMSToast(updated, 'CHECKIN');
-        // Update scanned view dynamically
         setScannedExeat(updated);
         return updated;
       }
@@ -396,49 +470,68 @@ export default function App() {
     }));
   };
 
-  // Helper metrics for Wardens/Officers
-  const totalCount = exeats.length;
-  const pendingCount = exeats.filter(e => e.status === 'Pending').length;
-  const approvedCount = exeats.filter(e => e.status === 'Approved').length;
-  const outCount = exeats.filter(e => e.status === 'Checked Out').length;
-  const checkedInCount = exeats.filter(e => e.status === 'Checked In').length;
+  // Filter exeat history for the active student session ( Alex, Sarah, or Michael )
+  const studentExeatHistory = exeats.filter(ex => ex.matricNo === activeStudent.matricNo);
+
+  // Queue Calculations
+  const pendingHODCount = exeats.filter(e => e.status === 'Pending HOD').length;
+  const pendingSACount = exeats.filter(e => e.status === 'Approved by HOD').length;
+  const activeOutCount = exeats.filter(e => e.status === 'Checked Out').length;
+  const returnsCount = exeats.filter(e => e.status === 'Checked In').length;
 
   return (
-    <div className="min-h-screen pb-20 relative">
-      {/* 1. FLOATING ROLE SWITCHER */}
+    <div className="min-h-screen pb-20 relative transition-colors duration-450">
+      
+      {/* 1. TOP HEADER & THEME SWITCHER */}
       <header className="sticky top-0 z-40 w-full px-4 pt-4 pb-2">
         <div className="max-w-6xl mx-auto glass-panel rounded-2xl px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+          
           <div className="flex items-center gap-3">
-            <div className="bg-indigo-600/20 p-2.5 rounded-xl border border-indigo-500/30 text-indigo-400">
+            <div className="bg-indigo-600/20 p-2.5 rounded-xl border border-indigo-500/30 text-indigo-500">
               <Activity className="w-6 h-6 animate-pulse" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">
+              <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-500 via-purple-400 to-pink-500 bg-clip-text text-transparent">
                 ExeatFlow
               </h1>
-              <p className="text-xs text-slate-400">Residential University Leave Tracker</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Anchor University Leave Clearance System</p>
             </div>
           </div>
 
+          {/* Navigation Controls */}
           <div className="flex items-center gap-3">
-            {/* Audio Indicator */}
-            <button 
-              onClick={() => setSoundEnabled(!soundEnabled)}
-              className={`p-2 rounded-xl border transition-all ${
-                soundEnabled 
-                  ? 'bg-indigo-500/10 border-indigo-500/25 text-indigo-400' 
-                  : 'bg-slate-800/40 border-slate-700/50 text-slate-500'
-              }`}
-              title={soundEnabled ? "Mute Sounds" : "Unmute Sounds"}
+            
+            {/* Theme Toggle Button */}
+            <button
+              onClick={() => {
+                setTheme(theme === 'dark' ? 'light' : 'dark');
+                playSound('beep', soundEnabled);
+              }}
+              className="p-2.5 rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/20 transition-all"
+              title={theme === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
             </button>
 
-            {/* Selector Dropdown / Pills */}
-            <div className="flex items-center bg-slate-950 p-1.5 rounded-xl border border-white/5">
+            {/* Audio Toggle */}
+            <button 
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className={`p-2.5 rounded-xl border transition-all ${
+                soundEnabled 
+                  ? 'bg-indigo-500/15 border-indigo-500/25 text-indigo-500' 
+                  : 'bg-slate-500/10 border-slate-700/20 text-slate-500'
+              }`}
+              title={soundEnabled ? "Mute sound" : "Unmute sound"}
+            >
+              {soundEnabled ? <Volume2 className="w-4.5 h-4.5" /> : <VolumeX className="w-4.5 h-4.5" />}
+            </button>
+
+            {/* Role Switcher Nav */}
+            <div className="flex items-center bg-slate-950/80 p-1 rounded-xl border border-white/10">
               {[
                 { name: 'Student', icon: User, color: 'text-sky-400' },
-                { name: 'Warden', icon: Shield, color: 'text-amber-400' },
+                { name: 'HOD', icon: GraduationCap, color: 'text-orange-400' },
+                { name: 'Student Affairs', icon: Shield, color: 'text-amber-400' },
                 { name: 'Security', icon: QrCode, color: 'text-emerald-400' }
               ].map((role) => {
                 const Icon = role.icon;
@@ -450,35 +543,56 @@ export default function App() {
                       setActiveRole(role.name);
                       playSound('beep', soundEnabled);
                     }}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-300 ${
+                    className={`flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 ${
                       isSelected 
-                        ? 'bg-slate-900 border border-white/10 text-white shadow-xl' 
+                        ? 'bg-slate-800 border border-white/10 text-white shadow-lg' 
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     <Icon className={`w-3.5 h-3.5 ${role.color}`} />
-                    <span className="hidden sm:inline">{role.name}</span>
+                    <span className="hidden lg:inline">{role.name}</span>
                   </button>
                 );
               })}
             </div>
+
           </div>
         </div>
       </header>
 
-      {/* Main Container */}
+      {/* Main Layout Area */}
       <main className="max-w-6xl mx-auto px-4 mt-6">
         
-        {/* ROLE PROFILE BANNER */}
-        <div className="mb-6 flex items-center justify-between bg-slate-900/40 border border-white/5 rounded-2xl px-6 py-4 glass-light">
+        {/* -------------------- ACTIVE SIMULATION CONTEXT -------------------- */}
+        <div className="mb-6 flex flex-col sm:flex-row items-center justify-between bg-slate-900/40 dark:bg-slate-900/20 border border-indigo-500/10 rounded-2xl px-6 py-4 glass-light gap-4">
           <div className="flex items-center gap-3">
             <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping"></div>
-            <p className="text-sm text-slate-300">
-              Active Session: <strong className="text-slate-100 font-semibold">{activeRole} Workspace</strong>
+            <p className="text-sm">
+              Active Session: <strong className="font-semibold">{activeRole} Panel</strong>
             </p>
           </div>
-          <p className="text-xs text-slate-400 hidden sm:block">
-            Local Time: <span className="font-mono text-indigo-300">15:28 (Campus Gateway Active)</span>
+          
+          {/* Simulated Login Switcher for Student Testing */}
+          {activeRole === 'Student' && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-500">Simulated Account:</span>
+              <select
+                value={currentSessionIndex}
+                onChange={(e) => {
+                  setCurrentSessionIndex(Number(e.target.value));
+                  playSound('beep', soundEnabled);
+                }}
+                className="bg-slate-950 text-slate-200 text-xs rounded-lg border border-indigo-500/20 px-2 py-1 focus:outline-none"
+              >
+                {studentSessions.map((student, idx) => (
+                  <option key={idx} value={idx}>{student.name} ({student.matricNo})</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <p className="text-xs text-slate-500 font-mono hidden sm:block">
+            Gate Gateway Status: <span className="text-emerald-500 font-semibold uppercase">ONLINE</span>
           </p>
         </div>
 
@@ -486,127 +600,174 @@ export default function App() {
         {activeRole === 'Student' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
-            {/* Left: Request Form */}
+            {/* Form Column */}
             <div className="lg:col-span-5 glass-panel rounded-3xl p-6 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl"></div>
               
-              <div className="flex items-center gap-2 mb-6">
-                <div className="p-2 bg-indigo-500/15 rounded-lg text-indigo-400">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 bg-indigo-500/15 rounded-lg text-indigo-500">
                   <PlusCircle className="w-5 h-5" />
                 </div>
-                <h2 className="text-lg font-bold text-slate-100">Request New Exeat</h2>
+                <h2 className="text-lg font-bold">Request Academic Exeat</h2>
               </div>
 
-              {/* Student Profile Info */}
-              <div className="mb-6 p-4 rounded-2xl bg-slate-950/60 border border-white/5 text-xs text-slate-400 space-y-2.5">
+              <div className="mb-5 p-4 rounded-xl bg-slate-950/60 dark:bg-slate-950/30 border border-white/5 text-xs text-slate-400 space-y-2">
                 <div className="flex justify-between">
-                  <span>Student Name:</span>
-                  <span className="text-slate-200 font-medium">{studentProfile.name}</span>
+                  <span>Authorized Student:</span>
+                  <span className="text-indigo-400 font-semibold">{activeStudent.name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Matric Number:</span>
-                  <span className="text-slate-200 font-mono font-medium">{studentProfile.matricNo}</span>
+                  <span>Matriculation ID:</span>
+                  <span className="text-slate-300 font-mono">{activeStudent.matricNo}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Room Allocation:</span>
-                  <span className="text-slate-200 font-medium">{studentProfile.roomNo}</span>
-                </div>
-                <hr className="border-white/5" />
-                <div className="flex justify-between items-center">
-                  <span>Parent Phone:</span>
-                  <input
-                    type="text"
-                    value={studentProfile.parentPhone}
-                    onChange={(e) => setStudentProfile({ ...studentProfile, parentPhone: e.target.value })}
-                    className="bg-transparent border border-white/10 rounded px-1.5 py-0.5 text-slate-200 text-right font-mono focus:border-indigo-500 focus:outline-none w-36"
-                  />
+                  <span>Hall Allocation:</span>
+                  <span className="text-slate-300">{activeStudent.roomNo}</span>
                 </div>
               </div>
 
               <form onSubmit={handleRequestExeat} className="space-y-4">
+                
+                {/* Expanded Form Fields - Mandatory */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
+                      Matric Number *
+                    </label>
+                    <input
+                      type="text"
+                      value={matricNo}
+                      onChange={(e) => setMatricNo(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs font-mono"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
+                      Hostel Room *
+                    </label>
+                    <input
+                      type="text"
+                      value={hostelRoom}
+                      onChange={(e) => setHostelRoom(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
+                      Parent's Phone *
+                    </label>
+                    <input
+                      type="text"
+                      value={parentPhone}
+                      onChange={(e) => setParentPhone(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs font-mono"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <hr className="border-indigo-500/10 my-1" />
+
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
-                    Destination Address
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
+                    Travel Destination Address *
                   </label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
                     <input
                       type="text"
-                      placeholder="e.g. Lagos Island, Lagos"
+                      placeholder="e.g. Garki, Abuja"
                       value={newDestination}
                       onChange={(e) => setNewDestination(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-sm focus:ring-1 focus:ring-indigo-500"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-xs"
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
-                    Detailed Reason for Leave
+                  <label className="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
+                    Exeat Reason Detail *
                   </label>
                   <div className="relative">
                     <FileText className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
                     <textarea
-                      placeholder="Specify reason for request (e.g. medical, family occasion)"
-                      rows="3"
+                      placeholder="Detail the academic or personal reason for release request"
+                      rows="2"
                       value={newReason}
                       onChange={(e) => setNewReason(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-sm focus:ring-1 focus:ring-indigo-500 resize-none"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-xs resize-none"
                       required
                     ></textarea>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
                       Departure Date
                     </label>
                     <input
                       type="date"
                       value={newDepDate}
                       onChange={(e) => setNewDepDate(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl glass-input text-sm focus:ring-1 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
-                      Dep. Time
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
+                      Time
                     </label>
                     <input
                       type="time"
                       value={newDepTime}
                       onChange={(e) => setNewDepTime(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl glass-input text-sm focus:ring-1 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
                       required
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
-                      Intended Return Date
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
+                      Return Date
                     </label>
                     <input
                       type="date"
                       value={newRetDate}
                       onChange={(e) => setNewRetDate(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl glass-input text-sm focus:ring-1 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
-                      Return Time
+                    <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase tracking-wider">
+                      Time
                     </label>
                     <input
                       type="time"
                       value={newRetTime}
                       onChange={(e) => setNewRetTime(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl glass-input text-sm focus:ring-1 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
                       required
                     />
                   </div>
@@ -614,57 +775,60 @@ export default function App() {
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 text-white font-bold text-sm tracking-wide shadow-lg hover:shadow-indigo-500/20 active:scale-[0.98] transition-all duration-200 mt-2"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 text-white font-bold text-xs tracking-wider shadow-md hover:shadow-indigo-500/20 transition-all duration-200 active:scale-[0.98]"
                 >
                   Submit Request
                 </button>
               </form>
             </div>
 
-            {/* Right: Exeat List */}
+            {/* History Column (Restricted to logged in student) */}
             <div className="lg:col-span-7 glass-panel rounded-3xl p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 bg-sky-500/10 rounded-lg text-sky-400">
+                  <div className="p-2 bg-sky-500/10 rounded-lg text-sky-500">
                     <Clock className="w-5 h-5" />
                   </div>
-                  <h2 className="text-lg font-bold text-slate-100">Leave History & Passes</h2>
+                  <h2 className="text-lg font-bold">Your Personal Exeat Logs</h2>
                 </div>
-                <span className="text-xs px-2.5 py-1 rounded-full bg-slate-900 border border-white/5 text-slate-400 font-mono">
-                  {exeats.length} Records
+                <span className="text-[11px] px-2.5 py-1 rounded-full bg-slate-900 border border-white/5 text-slate-400 font-mono">
+                  {studentExeatHistory.length} Matches
                 </span>
               </div>
 
-              {exeats.length === 0 ? (
-                <div className="text-center py-16 text-slate-500">
+              {studentExeatHistory.length === 0 ? (
+                <div className="text-center py-20 text-slate-500">
                   <AlertCircle className="w-12 h-12 mx-auto mb-3 text-slate-600" />
-                  <p>No exeat requests recorded.</p>
+                  <p className="text-sm">No exeat records found for matric code: <strong>{activeStudent.matricNo}</strong></p>
                 </div>
               ) : (
                 <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1">
-                  {exeats.map((ex) => {
+                  {studentExeatHistory.map((ex) => {
                     const isPassAvailable = ex.status === 'Approved' || ex.status === 'Checked Out';
                     return (
                       <div key={ex.id} className="glass-card rounded-2xl p-5 relative overflow-hidden">
-                        {/* Status Accents */}
+                        
+                        {/* Status side indicators */}
                         <div className={`absolute top-0 left-0 bottom-0 w-1 ${
-                          ex.status === 'Pending' ? 'bg-amber-500' :
+                          ex.status === 'Pending HOD' ? 'bg-orange-500' :
+                          ex.status === 'Approved by HOD' ? 'bg-sky-500 animate-pulse' :
                           ex.status === 'Approved' ? 'bg-emerald-500' :
                           ex.status === 'Checked Out' ? 'bg-indigo-500' :
                           ex.status === 'Checked In' ? 'bg-slate-500' : 'bg-rose-500'
                         }`}></div>
 
-                        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3 mb-3.5">
                           <div>
                             <span className="text-xs font-mono text-indigo-400 font-bold bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 mr-2">
                               {ex.id}
                             </span>
-                            <span className="text-xs text-slate-500">{ex.createdAt}</span>
+                            <span className="text-[10px] text-slate-500">{ex.createdAt}</span>
                           </div>
                           
                           {/* Badge */}
-                          <span className={`text-xs px-3 py-1 rounded-full font-semibold border ${
-                            ex.status === 'Pending' ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' :
+                          <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold border ${
+                            ex.status === 'Pending HOD' ? 'bg-orange-500/10 border-orange-500/30 text-orange-400' :
+                            ex.status === 'Approved by HOD' ? 'bg-sky-500/10 border-sky-500/30 text-sky-400' :
                             ex.status === 'Approved' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' :
                             ex.status === 'Checked Out' ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400' :
                             ex.status === 'Checked In' ? 'bg-slate-500/10 border-slate-500/30 text-slate-400' :
@@ -674,35 +838,22 @@ export default function App() {
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-xs text-slate-300">
-                          <div className="flex items-center gap-2">
-                            <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            <span className="truncate"><strong>Destination:</strong> {ex.destination}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            <span className="font-mono"><strong>Parent:</strong> {ex.parentPhone}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            <span><strong>Departure:</strong> {ex.departureDate} @ {ex.departureTime}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                            <span><strong>Return:</strong> {ex.returnDate} @ {ex.returnTime}</span>
-                          </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3 text-xs">
+                          <div><span className="text-slate-500 font-medium">To:</span> <strong className="text-slate-300">{ex.destination}</strong></div>
+                          <div><span className="text-slate-500 font-medium">Parent Contact:</span> <strong className="text-slate-300 font-mono">{ex.parentPhone}</strong></div>
+                          <div><span className="text-slate-500 font-medium">Depart:</span> <strong className="text-slate-300">{ex.departureDate} @ {ex.departureTime}</strong></div>
+                          <div><span className="text-slate-500 font-medium">Return:</span> <strong className="text-slate-300">{ex.returnDate} @ {ex.returnTime}</strong></div>
                         </div>
 
-                        <div className="bg-slate-950/40 border border-white/5 rounded-xl p-3 text-xs mb-4 text-slate-400">
-                          <p><strong>Reason:</strong> {ex.reason}</p>
-                          {ex.status === 'Rejected' && ex.rejectionComment && (
+                        <div className="bg-slate-950/40 dark:bg-slate-900/10 border border-white/5 rounded-xl p-3 text-xs mb-3">
+                          <p><strong className="text-slate-500">Reason:</strong> <span className="text-slate-400">{ex.reason}</span></p>
+                          {(ex.status.startsWith('Rejected')) && ex.rejectionComment && (
                             <div className="mt-2.5 p-2 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-lg">
-                              <strong>Warden Comments:</strong> {ex.rejectionComment}
+                              <strong>Rejected by {ex.rejectedBy}:</strong> {ex.rejectionComment}
                             </div>
                           )}
                         </div>
 
-                        {/* Interactive pass view button */}
                         {isPassAvailable && (
                           <div className="flex justify-end">
                             <button
@@ -710,9 +861,9 @@ export default function App() {
                                 setSelectedExeatPass(ex);
                                 playSound('beep', soundEnabled);
                               }}
-                              className="flex items-center gap-2 text-xs font-bold bg-white text-slate-950 px-4 py-2 rounded-xl hover:bg-slate-100 transition shadow-md active:scale-95"
+                              className="flex items-center gap-1.5 text-[10px] font-bold bg-indigo-600 text-white px-3.5 py-1.5 rounded-lg hover:bg-indigo-500 transition shadow-sm active:scale-95"
                             >
-                              <QrCode className="w-3.5 h-3.5 text-indigo-600" />
+                              <QrCode className="w-3.5 h-3.5" />
                               View QR Pass
                             </button>
                           </div>
@@ -726,87 +877,87 @@ export default function App() {
           </div>
         )}
 
-        {/* -------------------- 3. HALL WARDEN VIEW -------------------- */}
-        {activeRole === 'Warden' && (
-          <div className="space-y-6 animate-fadeIn">
+        {/* -------------------- 3. HOD WORKSPACE -------------------- */}
+        {activeRole === 'HOD' && (
+          <div className="space-y-6">
             
-            {/* Warden stats strip */}
+            {/* Quick Metrics */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { label: 'Pending Exeats', val: pendingCount, icon: Clock, color: 'text-amber-400', bg: 'bg-amber-500/10' },
-                { label: 'Currently Checked Out', val: outCount, icon: MapPin, color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
-                { label: 'Safe Returns', val: checkedInCount, icon: CheckCircle2, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-                { label: 'Total Logs', val: totalCount, icon: FileText, color: 'text-slate-400', bg: 'bg-slate-800/40' }
+                { label: 'Pending Dept Approval', val: pendingHODCount, icon: GraduationCap, color: 'text-orange-400', bg: 'bg-orange-500/10' },
+                { label: 'Pending SA Approval', val: pendingSACount, icon: Shield, color: 'text-sky-400', bg: 'bg-sky-500/10' },
+                { label: 'Active Off-Campus', val: activeOutCount, icon: MapPin, color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
+                { label: 'Total Historical Records', val: totalCount, icon: FileText, color: 'text-slate-400', bg: 'bg-slate-500/10' }
               ].map((stat, i) => (
                 <div key={i} className="glass-panel rounded-2xl p-4 flex items-center gap-4">
-                  <div className={`p-3 rounded-xl ${stat.bg} ${stat.color} shrink-0`}>
+                  <div className={`p-2.5 rounded-xl ${stat.bg} ${stat.color} shrink-0`}>
                     <stat.icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-slate-100 font-mono">{stat.val}</p>
-                    <p className="text-xs text-slate-400">{stat.label}</p>
+                    <p className="text-xl font-bold font-mono">{stat.val}</p>
+                    <p className="text-[10px] text-slate-500">{stat.label}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Main Warden Dashboard */}
+            {/* Dashboard Queue */}
             <div className="glass-panel rounded-3xl p-6">
               <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 bg-amber-500/10 rounded-lg text-amber-400">
-                    <Clock className="w-5 h-5 animate-pulse" />
+                  <div className="p-2 bg-orange-500/15 text-orange-400 rounded-lg">
+                    <GraduationCap className="w-5 h-5" />
                   </div>
-                  <h2 className="text-lg font-bold text-slate-100 font-semibold">Pending Approval Queue</h2>
+                  <h2 className="text-lg font-bold">HOD Leave Authorization Queue</h2>
                 </div>
-                <span className="text-xs px-2.5 py-1 rounded-full bg-slate-950 border border-white/5 text-amber-400 font-bold font-mono">
-                  {pendingCount} Pending Action
+                <span className="text-[10px] px-2.5 py-1 rounded-full bg-slate-950 text-orange-400 font-bold border border-orange-500/20">
+                  {pendingHODCount} Awaiting Review
                 </span>
               </div>
 
-              {pendingCount === 0 ? (
+              {pendingHODCount === 0 ? (
                 <div className="text-center py-20 text-slate-500">
-                  <CheckCircle2 className="w-14 h-14 mx-auto mb-4 text-emerald-500/45 animate-bounce-slow" />
-                  <h3 className="text-slate-300 font-bold mb-1">Queue Completely Clear</h3>
-                  <p className="text-sm">All student leaves and exeat logs have been processed.</p>
+                  <CheckCircle2 className="w-14 h-14 mx-auto mb-3 text-emerald-500/40" />
+                  <h3 className="font-bold mb-1">Queue Clear</h3>
+                  <p className="text-xs">No pending student leaves require Head of Department approval.</p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {exeats.filter(ex => ex.status === 'Pending').map((ex) => (
-                    <div key={ex.id} className="glass-card rounded-2xl p-5 border border-white/5 flex flex-col lg:flex-row items-stretch justify-between gap-5 relative">
+                  {exeats.filter(ex => ex.status === 'Pending HOD').map((ex) => (
+                    <div key={ex.id} className="glass-card rounded-2xl p-5 border border-white/5 flex flex-col lg:flex-row items-stretch justify-between gap-5">
                       
-                      <div className="space-y-3 flex-1">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+                      <div className="space-y-2.5 flex-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-[10px] font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
                             {ex.id}
                           </span>
-                          <h3 className="text-sm font-bold text-slate-200">{ex.studentName}</h3>
-                          <span className="text-xs text-slate-500 font-mono">{ex.matricNo} ({ex.roomNo})</span>
+                          <h3 className="text-sm font-bold">{ex.studentName}</h3>
+                          <span className="text-xs text-slate-500 font-mono">({ex.matricNo}) - Room {ex.roomNo}</span>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300">
-                          <div><strong>To:</strong> {ex.destination}</div>
-                          <div><strong>Parent Phone:</strong> <span className="font-mono">{ex.parentPhone}</span></div>
-                          <div><strong>Departure:</strong> {ex.departureDate} at {ex.departureTime}</div>
-                          <div><strong>Expected Return:</strong> {ex.returnDate} at {ex.returnTime}</div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-400">
+                          <div><strong>Destination:</strong> {ex.destination}</div>
+                          <div><strong>Guardian Phone:</strong> <span className="font-mono">{ex.parentPhone}</span></div>
+                          <div><strong>Departure Window:</strong> {ex.departureDate} @ {ex.departureTime}</div>
+                          <div><strong>Intended Return:</strong> {ex.returnDate} @ {ex.returnTime}</div>
                         </div>
 
-                        <div className="bg-slate-950/50 p-3 rounded-xl border border-white/5 text-xs text-slate-400">
-                          <strong>Reason:</strong> {ex.reason}
+                        <div className="bg-slate-950/60 dark:bg-slate-900/10 p-3 rounded-xl border border-white/5 text-xs text-slate-400">
+                          <strong>Exeat Purpose:</strong> {ex.reason}
                         </div>
                       </div>
 
-                      {/* Warden Action Buttons */}
+                      {/* HOD Actions */}
                       <div className="flex lg:flex-col items-center justify-end gap-3 shrink-0 border-t lg:border-t-0 lg:border-l border-white/5 pt-4 lg:pt-0 lg:pl-5">
                         <button
-                          onClick={() => handleApproveExeat(ex.id)}
-                          className="flex-1 lg:w-32 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs tracking-wider transition-all"
+                          onClick={() => handleHODApprove(ex.id)}
+                          className="w-full lg:w-32 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs tracking-wider transition-all"
                         >
-                          Approve
+                          Approve (HOD)
                         </button>
                         <button
-                          onClick={() => openRejectionModal(ex.id)}
-                          className="flex-1 lg:w-32 py-2.5 px-4 rounded-xl bg-rose-600/10 hover:bg-rose-600 border border-rose-500/30 hover:border-transparent active:scale-95 text-rose-400 hover:text-white font-bold text-xs tracking-wider transition-all"
+                          onClick={() => openRejectionModal(ex.id, 'HOD')}
+                          className="w-full lg:w-32 py-2.5 px-4 rounded-xl bg-rose-600/15 hover:bg-rose-600 border border-rose-500/25 hover:border-transparent active:scale-95 text-rose-400 hover:text-white font-bold text-xs tracking-wider transition-all"
                         >
                           Reject
                         </button>
@@ -816,15 +967,115 @@ export default function App() {
                   ))}
                 </div>
               )}
+
             </div>
           </div>
         )}
 
-        {/* -------------------- 4. SECURITY OFFICER VIEW -------------------- */}
+        {/* -------------------- 4. STUDENT AFFAIRS (WARDEN) WORKSPACE -------------------- */}
+        {activeRole === 'Student Affairs' && (
+          <div className="space-y-6">
+            
+            {/* Quick Metrics */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { label: 'Awaiting Dept Approval', val: pendingHODCount, icon: GraduationCap, color: 'text-orange-400', bg: 'bg-orange-500/10' },
+                { label: 'Awaiting Student Affairs', val: pendingSACount, icon: Shield, color: 'text-sky-400', bg: 'bg-sky-500/10' },
+                { label: 'Active Out', val: activeOutCount, icon: MapPin, color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
+                { label: 'Total Leaves Logged', val: totalCount, icon: FileText, color: 'text-slate-400', bg: 'bg-slate-500/10' }
+              ].map((stat, i) => (
+                <div key={i} className="glass-panel rounded-2xl p-4 flex items-center gap-4">
+                  <div className={`p-2.5 rounded-xl ${stat.bg} ${stat.color} shrink-0`}>
+                    <stat.icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xl font-bold font-mono">{stat.val}</p>
+                    <p className="text-[10px] text-slate-500">{stat.label}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Student Affairs Dashboard */}
+            <div className="glass-panel rounded-3xl p-6">
+              <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-sky-500/15 text-sky-400 rounded-lg">
+                    <Shield className="w-5 h-5 animate-pulse" />
+                  </div>
+                  <h2 className="text-lg font-bold">Student Affairs Approval Terminal</h2>
+                </div>
+                <span className="text-[10px] px-2.5 py-1 rounded-full bg-slate-950 text-sky-400 font-bold border border-sky-500/20">
+                  {pendingSACount} Ready for Review
+                </span>
+              </div>
+
+              {/* Student affairs only sees requests already approved by HOD */}
+              {pendingSACount === 0 ? (
+                <div className="text-center py-20 text-slate-500">
+                  <CheckCircle2 className="w-14 h-14 mx-auto mb-3 text-sky-500/40" />
+                  <h3 className="font-bold mb-1">Queue Clear</h3>
+                  <p className="text-xs">No HOD-cleared leaves are currently pending Student Affairs signoff.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {exeats.filter(ex => ex.status === 'Approved by HOD').map((ex) => (
+                    <div key={ex.id} className="glass-card rounded-2xl p-5 border border-white/5 flex flex-col lg:flex-row items-stretch justify-between gap-5">
+                      
+                      <div className="space-y-2.5 flex-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-[10px] font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+                            {ex.id}
+                          </span>
+                          <h3 className="text-sm font-bold">{ex.studentName}</h3>
+                          <span className="text-xs text-slate-500 font-mono">({ex.matricNo}) - Room {ex.roomNo}</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
+                            ✓ Cleared by HOD
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-400">
+                          <div><strong>To:</strong> {ex.destination}</div>
+                          <div><strong>Guardian Phone:</strong> <span className="font-mono">{ex.parentPhone}</span></div>
+                          <div><strong>Departure:</strong> {ex.departureDate} @ {ex.departureTime}</div>
+                          <div><strong>Expected Return:</strong> {ex.returnDate} @ {ex.returnTime}</div>
+                        </div>
+
+                        <div className="bg-slate-950/60 dark:bg-slate-900/10 p-3 rounded-xl border border-white/5 text-xs text-slate-400">
+                          <strong>Exeat Purpose:</strong> {ex.reason}
+                        </div>
+                      </div>
+
+                      {/* Student Affairs Action Buttons */}
+                      <div className="flex lg:flex-col items-center justify-end gap-3 shrink-0 border-t lg:border-t-0 lg:border-l border-white/5 pt-4 lg:pt-0 lg:pl-5">
+                        <button
+                          onClick={() => handleStudentAffairsApprove(ex.id)}
+                          className="w-full lg:w-32 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs tracking-wider transition-all"
+                        >
+                          Approve Exeat
+                        </button>
+                        <button
+                          onClick={() => openRejectionModal(ex.id, 'Student Affairs')}
+                          className="w-full lg:w-32 py-2.5 px-4 rounded-xl bg-rose-600/15 hover:bg-rose-600 border border-rose-500/25 hover:border-transparent active:scale-95 text-rose-400 hover:text-white font-bold text-xs tracking-wider transition-all"
+                        >
+                          Reject
+                        </button>
+                      </div>
+
+                    </div>
+                  ))}
+                </div>
+              )}
+
+            </div>
+          </div>
+        )}
+
+        {/* -------------------- 5. SECURITY OFFICER WORKSPACE -------------------- */}
         {activeRole === 'Security' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-fadeIn">
             
-            {/* Left Scanner Input Panel */}
+            {/* Left Console */}
             <div className="lg:col-span-5 glass-panel rounded-3xl p-6 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-28 h-28 bg-emerald-500/5 rounded-full blur-3xl"></div>
               
@@ -832,24 +1083,24 @@ export default function App() {
                 <div className="p-2 bg-emerald-500/15 rounded-lg text-emerald-400">
                   <QrCode className="w-5 h-5 animate-pulse" />
                 </div>
-                <h2 className="text-lg font-bold text-slate-100">Scan Exeat QR Pass</h2>
+                <h2 className="text-lg font-bold">Gate Clearance Terminal</h2>
               </div>
 
-              {/* QR Scan Simulation box */}
+              {/* Scanning Simulator */}
               <div className="mb-6 p-4 rounded-2xl bg-slate-950/80 border border-white/5 text-center flex flex-col items-center justify-center relative min-h-[200px]">
                 {isScanning ? (
                   <div className="space-y-4">
                     <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
                     <p className="text-xs font-mono text-indigo-400 tracking-wider uppercase animate-pulse">
-                      Retrieving database records...
+                      Analyzing Gate Pass Database...
                     </p>
                   </div>
                 ) : scannedExeat ? (
                   <div className="space-y-3 w-full">
-                    <div className="inline-flex p-2 bg-emerald-500/10 rounded-full text-emerald-400 mb-1 border border-emerald-500/25">
+                    <div className="inline-flex p-2 bg-emerald-500/10 rounded-full text-emerald-400 border border-emerald-500/20">
                       <CheckCircle2 className="w-8 h-8" />
                     </div>
-                    <h3 className="text-sm font-bold text-slate-200">Scan Match Successful</h3>
+                    <h3 className="text-sm font-bold">Pass Scan Verified</h3>
                     <p className="text-xs text-slate-400 font-mono">ID: {scannedExeat.id}</p>
                     <button 
                       onClick={() => {
@@ -858,30 +1109,30 @@ export default function App() {
                       }}
                       className="text-xs text-indigo-400 hover:text-indigo-300 font-medium underline"
                     >
-                      Scan Another
+                      Clear Scan Terminal
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-4 w-full py-4">
                     <QrCode className="w-12 h-12 mx-auto text-slate-600 animate-pulse-slow" />
                     <p className="text-xs text-slate-400 max-w-[200px] mx-auto leading-relaxed">
-                      Enter an Exeat ID below or click one of the mock passes on the right to scan immediately.
+                      Scan or search for a Student's Exeat ID. Use the Quick-Scan triggers on the right to test.
                     </p>
                   </div>
                 )}
               </div>
 
-              {/* Manual Input */}
+              {/* ID Input */}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">
-                    Enter Exeat ID (e.g. EXT-4029)
+                  <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">
+                    Scan Input Exeat ID
                   </label>
                   <div className="relative">
                     <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
                     <input
                       type="text"
-                      placeholder="e.g. EXT-4029"
+                      placeholder="e.g. EXT-9102"
                       value={scanQuery}
                       onChange={(e) => setScanQuery(e.target.value.toUpperCase())}
                       className="w-full pl-10 pr-24 py-3 rounded-xl glass-input text-sm font-mono tracking-wider"
@@ -890,9 +1141,9 @@ export default function App() {
                     <button
                       onClick={() => handleScanCode()}
                       disabled={isScanning || !scanQuery}
-                      className="absolute right-2 top-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 px-4 py-1.5 rounded-lg text-xs font-bold text-white transition-all shadow-md"
+                      className="absolute right-2 top-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-850 disabled:text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold text-white transition-all shadow-md"
                     >
-                      Scan
+                      Verify
                     </button>
                   </div>
                 </div>
@@ -906,37 +1157,33 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right Results & Active Simulation */}
+            {/* Right Results Dashboard */}
             <div className="lg:col-span-7 space-y-6">
-              
-              {/* Scan Results visualization */}
               {scannedExeat ? (
-                <div className="glass-panel rounded-3xl p-6 relative overflow-hidden border-2 border-indigo-500/30">
+                <div className="glass-panel rounded-3xl p-6 relative overflow-hidden border-2 border-indigo-500/25">
                   <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl"></div>
                   
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/5">
-                    <h3 className="font-bold text-slate-200 text-base">Leave Clearance Result</h3>
-                    <span className={`text-xs px-3 py-1 rounded-full font-bold border ${
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-indigo-500/10">
+                    <h3 className="font-bold text-base">Clearance Status check</h3>
+                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold border ${
                       scannedExeat.status === 'Approved' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 animate-pulse' :
                       scannedExeat.status === 'Checked Out' ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400' :
                       scannedExeat.status === 'Checked In' ? 'bg-slate-500/10 border-slate-500/30 text-slate-400' :
-                      scannedExeat.status === 'Pending' ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' :
+                      scannedExeat.status.startsWith('Pending') ? 'bg-orange-500/10 border-orange-500/30 text-orange-400' :
                       'bg-rose-500/10 border-rose-500/30 text-rose-400'
                     }`}>
                       {scannedExeat.status}
                     </span>
                   </div>
 
-                  {/* Student profile mockup */}
-                  <div className="flex flex-col md:flex-row items-center gap-6 mb-5 p-4 rounded-2xl bg-slate-950/60 border border-white/5">
-                    {/* Simulated avatar */}
-                    <div className="w-20 h-20 rounded-full bg-slate-800 border-2 border-indigo-500/40 overflow-hidden flex items-center justify-center text-slate-400 shrink-0">
-                      <User className="w-10 h-10" />
+                  {/* Profile Match */}
+                  <div className="flex flex-col md:flex-row items-center gap-6 mb-5 p-4 rounded-2xl bg-slate-950/60 dark:bg-slate-950/20 border border-white/5">
+                    <div className="w-16 h-16 rounded-full bg-slate-800 border-2 border-indigo-500/40 flex items-center justify-center text-slate-400 shrink-0">
+                      <User className="w-8 h-8" />
                     </div>
-                    
-                    <div className="space-y-1.5 text-center md:text-left flex-1">
-                      <h4 className="text-lg font-bold text-slate-100">{scannedExeat.studentName}</h4>
-                      <div className="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-1 text-xs font-mono text-slate-400">
+                    <div className="space-y-1 text-center md:text-left flex-1">
+                      <h4 className="text-base font-bold">{scannedExeat.studentName}</h4>
+                      <div className="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-1 text-xs font-mono text-slate-500">
                         <span>Matric: {scannedExeat.matricNo}</span>
                         <span>Hostel: {scannedExeat.roomNo}</span>
                       </div>
@@ -944,40 +1191,41 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="space-y-3 text-xs text-slate-300 mb-6">
+                  <div className="space-y-3.5 text-xs mb-6">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <span className="text-slate-500 block">Departure Window</span>
-                        <strong className="text-slate-200">{scannedExeat.departureDate} @ {scannedExeat.departureTime}</strong>
+                        <span className="text-slate-500 block mb-0.5">Approved Departure</span>
+                        <strong className="text-slate-300">{scannedExeat.departureDate} @ {scannedExeat.departureTime}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-500 block">Expected Return</span>
-                        <strong className="text-slate-200">{scannedExeat.returnDate} @ {scannedExeat.returnTime}</strong>
+                        <span className="text-slate-500 block mb-0.5">Expected Return</span>
+                        <strong className="text-slate-300">{scannedExeat.returnDate} @ {scannedExeat.returnTime}</strong>
                       </div>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">Destination Address</span>
-                      <strong className="text-slate-200">{scannedExeat.destination}</strong>
+                      <span className="text-slate-500 block mb-0.5">Clearence Destination</span>
+                      <strong className="text-slate-300">{scannedExeat.destination}</strong>
                     </div>
-                    <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5 text-slate-400">
-                      <span className="text-slate-500 block mb-0.5 font-semibold">Exeat Reason</span>
+                    <div className="bg-slate-950/60 p-3 rounded-xl border border-white/5 text-slate-400">
+                      <span className="text-slate-500 block mb-1 font-semibold">Exeat Reason</span>
                       {scannedExeat.reason}
                     </div>
                   </div>
 
-                  {/* CLEARANCE ACTIONS */}
+                  {/* Actions */}
                   <div className="border-t border-white/5 pt-4">
+                    
                     {scannedExeat.status === 'Approved' && (
                       <div>
                         <div className="mb-4 flex items-center gap-2 text-emerald-400 text-xs font-medium">
                           <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          <span>Student is approved to depart. Verify ID and tap below to log exit.</span>
+                          <span>Student cleared to depart. Tap below to check-out student and alert parent.</span>
                         </div>
                         <button
                           onClick={() => handleSecurityCheckOut(scannedExeat.id)}
-                          className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm tracking-wide transition shadow-lg shadow-emerald-600/10"
+                          className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs tracking-wider transition shadow-md"
                         >
-                          Check Out Ward & Dispatch SMS
+                          Check Out & Dispatch Parent SMS
                         </button>
                       </div>
                     )}
@@ -985,68 +1233,69 @@ export default function App() {
                     {scannedExeat.status === 'Checked Out' && (
                       <div>
                         <div className="mb-4 flex items-center gap-2 text-indigo-400 text-xs font-medium">
-                          <Info className="w-4 h-4 shrink-0 animate-bounce" />
-                          <span>Ward is currently off campus. Log return to finalize records.</span>
+                          <Info className="w-4 h-4 shrink-0" />
+                          <span>Student is currently off-campus. Tap below to log return and alert parent.</span>
                         </div>
                         <button
                           onClick={() => handleSecurityCheckIn(scannedExeat.id)}
-                          className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm tracking-wide transition shadow-lg shadow-indigo-600/10"
+                          className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs tracking-wider transition shadow-md"
                         >
-                          Check In Ward & Dispatch SMS
+                          Check In & Dispatch Parent SMS
                         </button>
                       </div>
                     )}
 
                     {scannedExeat.status === 'Checked In' && (
-                      <div className="p-4 rounded-xl bg-slate-950/60 border border-white/5 text-slate-400 text-xs flex items-center gap-3">
-                        <CheckCircle2 className="w-6 h-6 text-slate-500 shrink-0" />
+                      <div className="p-4 rounded-xl bg-slate-950/60 border border-white/5 text-slate-500 text-xs flex items-center gap-3">
+                        <CheckCircle2 className="w-6 h-6 shrink-0 text-slate-600" />
                         <div>
-                          <strong className="text-slate-200 block mb-0.5">Exeat Already Complete</strong>
-                          This record has been safely checked in. The student is accounted for on campus.
+                          <strong className="text-slate-300 block mb-0.5">Clearance Complete</strong>
+                          This exeat has already been completed. Student has safely returned.
                         </div>
                       </div>
                     )}
 
-                    {scannedExeat.status === 'Pending' && (
-                      <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-3">
+                    {scannedExeat.status.startsWith('Pending') && (
+                      <div className="p-4 rounded-xl bg-orange-500/10 border border-orange-500/25 text-orange-400 text-xs flex items-center gap-3">
                         <AlertCircle className="w-6 h-6 shrink-0" />
                         <div>
-                          <strong className="font-bold block mb-0.5">Clearance Denied (Pending Approval)</strong>
-                          This exeat request has not been approved by the Hall Warden yet.
+                          <strong className="block mb-0.5">Authorization Required ({scannedExeat.status})</strong>
+                          This exeat has not completed the multi-level hierarchy approval flow. HOD and Student Affairs approvals are required.
                         </div>
                       </div>
                     )}
 
-                    {scannedExeat.status === 'Rejected' && (
-                      <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center gap-3">
+                    {scannedExeat.status.startsWith('Rejected') && (
+                      <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs flex items-center gap-3">
                         <XCircle className="w-6 h-6 shrink-0" />
                         <div>
-                          <strong className="font-bold block mb-0.5">Clearance Blocked (Rejected)</strong>
-                          This exeat request was officially rejected by the Hall Warden.
+                          <strong className="block mb-0.5">Gate Clearance Denied</strong>
+                          This exeat request was rejected by {scannedExeat.rejectedBy}.
                           {scannedExeat.rejectionComment && (
-                            <span className="block mt-1 italic text-slate-400">"{scannedExeat.rejectionComment}"</span>
+                            <span className="block mt-1 italic text-slate-500">Reason: "{scannedExeat.rejectionComment}"</span>
                           )}
                         </div>
                       </div>
                     )}
+
                   </div>
 
                 </div>
               ) : (
                 <div className="glass-panel rounded-3xl p-8 text-center text-slate-500 py-16">
                   <Search className="w-12 h-12 mx-auto mb-3 text-slate-600" />
-                  <h3 className="text-slate-300 font-bold mb-1">Terminal Standby</h3>
+                  <h3 className="font-bold mb-1">Terminal Standby</h3>
                   <p className="text-xs max-w-sm mx-auto leading-relaxed">
-                    Awaiting scan inputs. Select one of the quick mock barcode triggers below to simulate a live QR scan.
+                    Awaiting scan inputs. Click one of the quick mock barcode triggers below to simulate a gate sweep.
                   </p>
                 </div>
               )}
 
-              {/* QUICK SCAN TRIGGERS */}
+              {/* QUICK SCAN SIMULATOR */}
               <div className="glass-panel rounded-3xl p-6">
-                <h3 className="text-sm font-bold text-slate-200 mb-4 flex items-center gap-2">
+                <h3 className="text-xs font-bold mb-4 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-indigo-400" />
-                  Quick Scan Simulator Panel (Warden Approved/Active)
+                  Quick Scan Simulator Panel (HOD / Student Affairs Lifecycle)
                 </h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1054,27 +1303,27 @@ export default function App() {
                     <button
                       key={ex.id}
                       onClick={() => handleScanCode(ex.id)}
-                      className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 border border-white/5 text-left text-xs hover:border-indigo-500/35 hover:bg-indigo-500/5 transition group"
+                      className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 dark:bg-slate-950/20 border border-white/5 text-left text-xs hover:border-indigo-500/35 hover:bg-indigo-500/5 transition group"
                     >
                       <div>
-                        <div className="flex items-center gap-1.5 mb-1">
+                        <div className="flex items-center gap-1.5 mb-0.5">
                           <span className="font-mono font-bold text-indigo-400">{ex.id}</span>
-                          <span className="text-slate-400 truncate max-w-[120px] font-medium">{ex.studentName}</span>
+                          <span className="truncate max-w-[120px] font-medium text-slate-300">{ex.studentName}</span>
                         </div>
-                        <span className="text-slate-500 block truncate max-w-[200px]">{ex.destination}</span>
+                        <span className="text-slate-500 block truncate max-w-[200px] text-[10px]">{ex.destination}</span>
                       </div>
                       
-                      <div className="flex items-center gap-2 shrink-0 ml-2">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                      <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                        <span className={`px-2 py-0.5 rounded text-[9px] font-bold border ${
                           ex.status === 'Approved' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
                           ex.status === 'Checked Out' ? 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400' :
                           ex.status === 'Checked In' ? 'bg-slate-500/10 border-slate-500/20 text-slate-500' :
-                          ex.status === 'Pending' ? 'bg-amber-500/10 border-amber-500/20 text-amber-500' :
+                          ex.status.startsWith('Pending') ? 'bg-orange-500/10 border-orange-500/20 text-orange-400' :
                           'bg-rose-500/10 border-rose-500/20 text-rose-400'
                         }`}>
-                          {ex.status}
+                          {ex.status.replace('by ', '')}
                         </span>
-                        <Maximize2 className="w-3 h-3 text-slate-600 group-hover:text-indigo-400 transition" />
+                        <Maximize2 className="w-3 h-3 text-slate-500 group-hover:text-indigo-400 transition" />
                       </div>
                     </button>
                   ))}
@@ -1087,16 +1336,15 @@ export default function App() {
 
       </main>
 
-      {/* -------------------- 5. QR CODE PASS MODAL (STUDENT) -------------------- */}
+      {/* -------------------- 6. QR PASS MODAL (STUDENT) -------------------- */}
       {selectedExeatPass && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
           <div className="w-full max-w-sm glass-panel rounded-3xl p-6 relative overflow-hidden border border-white/10 shadow-2xl animate-scaleIn">
             
-            {/* Header / Dismiss */}
-            <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-3">
-              <h3 className="font-bold text-slate-100 text-base flex items-center gap-2">
-                <QrCode className="w-4 h-4 text-indigo-400 animate-pulse" />
-                Active Leave Pass
+            <div className="flex items-center justify-between mb-4 border-b border-white/5 pb-3">
+              <h3 className="font-bold text-base flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-indigo-500" />
+                Active Student Gatepass
               </h3>
               <button
                 onClick={() => setSelectedExeatPass(null)}
@@ -1106,21 +1354,18 @@ export default function App() {
               </button>
             </div>
 
-            {/* University Title Card */}
-            <div className="text-center mb-5">
-              <h4 className="font-bold text-sm text-slate-200 uppercase tracking-widest">State Residential University</h4>
-              <p className="text-[10px] text-indigo-400 tracking-wider font-mono">SECURITY CLEARANCE GATEPASS</p>
+            <div className="text-center mb-4">
+              <h4 className="font-bold text-xs uppercase tracking-wider">Anchor University, Lagos</h4>
+              <p className="text-[9px] text-indigo-400 tracking-widest font-mono">SECURITY EXIT AUTHORIZATION</p>
             </div>
 
-            {/* QR Rendering */}
-            <div className="flex justify-center mb-6">
+            <div className="flex justify-center mb-4">
               <QRCodeMock value={selectedExeatPass.id} />
             </div>
 
-            {/* Pass details */}
-            <div className="space-y-3 text-xs bg-slate-950/80 p-4 rounded-2xl border border-white/5 font-mono mb-4 text-slate-300">
+            <div className="space-y-2 text-xs bg-slate-950/80 p-4 rounded-xl border border-white/5 font-mono mb-4 text-slate-300">
               <div className="flex justify-between">
-                <span className="text-slate-500">Pass ID:</span>
+                <span className="text-slate-500">Exeat ID:</span>
                 <span className="text-indigo-400 font-bold">{selectedExeatPass.id}</span>
               </div>
               <div className="flex justify-between">
@@ -1128,56 +1373,56 @@ export default function App() {
                 <span className="text-slate-200">{selectedExeatPass.studentName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Matric:</span>
+                <span className="text-slate-500">Matric ID:</span>
                 <span className="text-slate-200">{selectedExeatPass.matricNo}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Status:</span>
-                <span className="text-emerald-400 font-semibold">{selectedExeatPass.status}</span>
+                <span className="text-slate-500">Approval status:</span>
+                <span className="text-emerald-400 font-bold">{selectedExeatPass.status}</span>
               </div>
               <hr className="border-white/5" />
               <div>
-                <span className="text-slate-500 block mb-1">Cleared For:</span>
+                <span className="text-slate-500 block mb-0.5">Travel Clearance:</span>
                 <span className="text-slate-200 block text-xs">{selectedExeatPass.destination}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div>
-                  <span className="text-slate-500 block text-[10px]">Depart:</span>
-                  <span className="text-slate-300 text-[11px]">{selectedExeatPass.departureDate}</span>
+                  <span className="text-slate-500 block text-[9px]">Depart:</span>
+                  <span className="text-slate-300 text-[10px]">{selectedExeatPass.departureDate}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[10px]">Return:</span>
-                  <span className="text-slate-300 text-[11px]">{selectedExeatPass.returnDate}</span>
+                  <span className="text-slate-500 block text-[9px]">Return:</span>
+                  <span className="text-slate-300 text-[10px]">{selectedExeatPass.returnDate}</span>
                 </div>
               </div>
             </div>
 
-            <div className="text-center text-[10px] text-slate-500 bg-slate-950 p-2.5 rounded-xl border border-white/5 leading-normal">
-              Present this code at the Main Campus Gate. Security will scan to authorize departure and check-in return.
+            <div className="text-center text-[10px] text-slate-500 bg-slate-950 p-2 rounded-lg border border-white/5 leading-relaxed">
+              Show this code to security guards at the Gate. Dispatches SMS confirmation automatically.
             </div>
 
           </div>
         </div>
       )}
 
-      {/* -------------------- 6. WARDEN REJECTION COMMENT MODAL -------------------- */}
+      {/* -------------------- 7. GENERAL REJECTION MODAL -------------------- */}
       {rejectingExeatId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
           <div className="w-full max-w-md glass-panel rounded-3xl p-6 relative border border-white/10 shadow-2xl">
             
-            <h3 className="font-bold text-slate-100 text-base mb-4 flex items-center gap-2">
+            <h3 className="font-bold text-base mb-4 flex items-center gap-2">
               <XCircle className="w-5 h-5 text-rose-500" />
-              Provide Rejection Comments
+              Reject Request: {rejectingExeatId}
             </h3>
 
-            <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-              Please enter the reason for rejecting Exeat request <strong className="text-indigo-400 font-mono font-bold">{rejectingExeatId}</strong>. This feedback will be displayed to the student.
+            <p className="text-xs text-slate-500 mb-3">
+              Declining this exeat as **{rejectorRole}**. Please provide the reason below:
             </p>
 
             <textarea
-              className="w-full p-4 rounded-xl glass-input text-xs mb-4 focus:ring-1 focus:ring-indigo-500 resize-none font-sans"
-              placeholder="e.g. Incomplete documentation / Invalid departure timing allocation"
-              rows="4"
+              className="w-full p-4 rounded-xl glass-input text-xs mb-4 focus:ring-1 focus:ring-indigo-500 resize-none"
+              placeholder="e.g. Incomplete supporting documents or overlapping exams."
+              rows="3"
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
             ></textarea>
@@ -1201,18 +1446,17 @@ export default function App() {
         </div>
       )}
 
-      {/* -------------------- 7. SMS SIMULATOR FLOATING TOASTS -------------------- */}
+      {/* -------------------- 8. SMS SIMULATOR FLOATING TOASTS -------------------- */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-4 max-w-md w-full px-4 sm:px-0">
         {toasts.map((toast) => (
           <div 
             key={toast.id}
             className="w-full bg-slate-900 border border-indigo-500/40 rounded-2xl sms-toast-glow text-slate-100 flex flex-col overflow-hidden animate-slideIn"
           >
-            {/* Header mimicking mobile banner notification */}
-            <div className="bg-indigo-600 px-4 py-2 flex items-center justify-between text-[11px] font-bold tracking-wider text-indigo-100">
+            <div className="bg-indigo-600 px-4 py-2 flex items-center justify-between text-[10px] font-bold tracking-wider text-indigo-100">
               <span className="flex items-center gap-1.5">
                 <MessageSquare className="w-3.5 h-3.5 fill-indigo-200 text-indigo-600 shrink-0" />
-                SIMULATED SMS ALERTS
+                SIMULATED SMS CARRIER
               </span>
               <div className="flex items-center gap-2">
                 <span className="font-mono">{toast.time}</span>
@@ -1225,7 +1469,6 @@ export default function App() {
               </div>
             </div>
             
-            {/* Message Body */}
             <div className="p-4 text-xs font-mono leading-relaxed bg-slate-950/95 flex items-start gap-3">
               <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/15 shrink-0 mt-0.5">
                 <Phone className="w-4 h-4" />
@@ -1236,7 +1479,6 @@ export default function App() {
               </div>
             </div>
             
-            {/* Mobile Footer Decorator */}
             <div className="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500"></div>
           </div>
         ))}

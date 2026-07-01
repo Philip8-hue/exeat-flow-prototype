@@ -2,55 +2,103 @@
 
 @import "tailwindcss";
 
+:root {
+  --bg-color: #07090e;
+  --text-color: #e2e8f0;
+  
+  --bg-gradient: 
+    radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+    radial-gradient(at 50% 0%, hsla(225,39%,10%,1) 0, transparent 50%), 
+    radial-gradient(at 100% 0%, hsla(339,49%,9%,1) 0, transparent 50%),
+    radial-gradient(at 50% 100%, hsla(263,40%,12%,1) 0, transparent 50%);
+
+  --glass-bg: rgba(13, 17, 28, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+
+  --card-bg: rgba(22, 28, 45, 0.45);
+  --card-bg-hover: rgba(22, 28, 45, 0.65);
+  --card-border: rgba(255, 255, 255, 0.05);
+
+  --input-bg: rgba(10, 12, 20, 0.8);
+  --input-bg-focus: rgba(13, 17, 28, 0.95);
+  --input-border: rgba(255, 255, 255, 0.08);
+
+  --panel-bg: rgba(13, 17, 28, 0.75);
+}
+
+body.light-theme {
+  --bg-color: #f8fafc;
+  --text-color: #0f172a;
+
+  --bg-gradient: 
+    radial-gradient(at 0% 0%, hsla(220, 50%, 94%, 1) 0, transparent 60%), 
+    radial-gradient(at 50% 0%, hsla(260, 50%, 94%, 1) 0, transparent 60%), 
+    radial-gradient(at 100% 0%, hsla(220, 50%, 92%, 1) 0, transparent 60%),
+    radial-gradient(at 50% 100%, hsla(240, 50%, 95%, 1) 0, transparent 60%);
+
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+
+  --card-bg: rgba(255, 255, 255, 0.6);
+  --card-bg-hover: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(15, 23, 42, 0.06);
+
+  --input-bg: rgba(255, 255, 255, 0.9);
+  --input-bg-focus: rgba(255, 255, 255, 1);
+  --input-border: rgba(15, 23, 42, 0.12);
+
+  --panel-bg: rgba(255, 255, 255, 0.75);
+}
+
 @layer base {
   body {
     font-family: 'Outfit', sans-serif;
-    background-color: #07090e;
-    background-image: 
-      radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
-      radial-gradient(at 50% 0%, hsla(225,39%,10%,1) 0, transparent 50%), 
-      radial-gradient(at 100% 0%, hsla(339,49%,9%,1) 0, transparent 50%),
-      radial-gradient(at 50% 100%, hsla(263,40%,12%,1) 0, transparent 50%);
+    background-color: var(--bg-color);
+    background-image: var(--bg-gradient);
     background-attachment: fixed;
-    color: #e2e8f0;
+    color: var(--text-color);
     margin: 0;
     overflow-x: hidden;
+    transition: background-color 0.4s ease, color 0.4s ease, background-image 0.4s ease;
   }
 }
 
 /* Glassmorphism style cards */
 .glass-panel {
-  background: rgba(13, 17, 28, 0.75);
+  background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .glass-card {
-  background: rgba(22, 28, 45, 0.45);
+  background: var(--card-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-card:hover {
-  background: rgba(22, 28, 45, 0.65);
+  background: var(--card-bg-hover);
   border-color: rgba(99, 102, 241, 0.25);
   box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.1);
   transform: translateY(-2px);
 }
 
 .glass-input {
-  background: rgba(10, 12, 20, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f1f5f9;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-color);
   transition: all 0.2s ease;
 }
 
 .glass-input:focus {
-  background: rgba(13, 17, 28, 0.95);
+  background: var(--input-bg-focus);
   border-color: rgba(99, 102, 241, 0.6);
   box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
   outline: none;
@@ -92,7 +140,7 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(7, 9, 14, 0.5);
+  background: rgba(7, 9, 14, 0.2);
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(99, 102, 241, 0.25);
@@ -129,4 +177,3 @@
 .animate-slideIn {
   animation: slideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-
