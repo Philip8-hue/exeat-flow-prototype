@@ -478,6 +478,7 @@ export default function App() {
   const pendingSACount = exeats.filter(e => e.status === 'Approved by HOD').length;
   const activeOutCount = exeats.filter(e => e.status === 'Checked Out').length;
   const returnsCount = exeats.filter(e => e.status === 'Checked In').length;
+  const totalCount = exeats.length;
 
   return (
     <div className="min-h-screen pb-20 relative transition-colors duration-450">
