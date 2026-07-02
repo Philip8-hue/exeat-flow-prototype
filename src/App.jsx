@@ -86,18 +86,18 @@ const playSound = (type, soundEnabled) => {
 
 // Seed student profiles for testing
 const studentSessions = [
-  { name: "Alex Johnson", matricNo: "H20/ENG/045", roomNo: "Hall 3, Room 204", parentPhone: "+234 812 345 6789" },
-  { name: "Sarah Adebayo", matricNo: "H20/SCI/112", roomNo: "Hall 1, Room 102", parentPhone: "+234 901 234 5678" },
-  { name: "Michael Okafor", matricNo: "H19/BUSS/089", roomNo: "Hall 4, Room 311", parentPhone: "+234 803 987 6543" }
+  { name: "Philip", matricNo: "AUL/2024/0001", roomNo: "Hall 2, Room 104", parentPhone: "+234 812 345 6789" },
+  { name: "Alex Johnson", matricNo: "H20/ENG/045", roomNo: "Hall 3, Room 204", parentPhone: "+234 812 345 7890" },
+  { name: "Sarah Adebayo", matricNo: "H20/SCI/112", roomNo: "Hall 1, Room 102", parentPhone: "+234 901 234 5678" }
 ];
 
 // Initial state with mock exeat records mapping to new lifecycle
 const initialExeats = [
   {
     id: "EXT-8291",
-    studentName: "Alex Johnson",
-    matricNo: "H20/ENG/045",
-    roomNo: "Hall 3, Room 204",
+    studentName: "Philip",
+    matricNo: "AUL/2024/0001",
+    roomNo: "Hall 2, Room 104",
     destination: "Lagos Island, Lagos",
     reason: "Severe dental checkup and brief family visit",
     departureDate: "2026-07-05",
@@ -129,16 +129,16 @@ const initialExeats = [
   },
   {
     id: "EXT-9102",
-    studentName: "Michael Okafor",
-    matricNo: "H19/BUSS/089",
-    roomNo: "Hall 4, Room 311",
+    studentName: "Philip",
+    matricNo: "AUL/2024/0001",
+    roomNo: "Hall 2, Room 104",
     destination: "Ring Road, Ibadan",
     reason: "University Academic Robotics Summit presentation representation",
     departureDate: "2026-07-02",
     departureTime: "07:30",
     returnDate: "2026-07-04",
     returnTime: "16:00",
-    parentPhone: "+234 803 987 6543",
+    parentPhone: "+234 812 345 6789",
     status: "Approved",
     createdAt: "2026-06-29 11:22",
     rejectionComment: "",
@@ -146,9 +146,9 @@ const initialExeats = [
   },
   {
     id: "EXT-3382",
-    studentName: "Alex Johnson",
-    matricNo: "H20/ENG/045",
-    roomNo: "Hall 3, Room 204",
+    studentName: "Philip",
+    matricNo: "AUL/2024/0001",
+    roomNo: "Hall 2, Room 104",
     destination: "Trans-Ekulu, Enugu",
     reason: "Specialist optometrist checkup and medical tests",
     departureDate: "2026-06-25",
@@ -163,9 +163,9 @@ const initialExeats = [
   },
   {
     id: "EXT-1104",
-    studentName: "Alex Johnson",
-    matricNo: "H20/ENG/045",
-    roomNo: "Hall 3, Room 204",
+    studentName: "Philip",
+    matricNo: "AUL/2024/0001",
+    roomNo: "Hall 2, Room 104",
     destination: "Ikeja, Lagos",
     reason: "Off-campus passport registration renewal",
     departureDate: "2026-06-20",
@@ -180,9 +180,9 @@ const initialExeats = [
   },
   {
     id: "EXT-5521",
-    studentName: "Alex Johnson",
-    matricNo: "H20/ENG/045",
-    roomNo: "Hall 3, Room 204",
+    studentName: "Philip",
+    matricNo: "AUL/2024/0001",
+    roomNo: "Hall 2, Room 104",
     destination: "Lekki, Lagos",
     reason: "Family gathering event",
     departureDate: "2026-06-22",
@@ -638,8 +638,8 @@ export default function App() {
                     <input
                       type="text"
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
+                      readOnly
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs opacity-75 cursor-not-allowed select-none bg-slate-950/20"
                       required
                     />
                   </div>
@@ -650,8 +650,8 @@ export default function App() {
                     <input
                       type="text"
                       value={matricNo}
-                      onChange={(e) => setMatricNo(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg glass-input text-xs font-mono"
+                      readOnly
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs font-mono opacity-75 cursor-not-allowed select-none bg-slate-950/20"
                       required
                     />
                   </div>
@@ -665,8 +665,8 @@ export default function App() {
                     <input
                       type="text"
                       value={hostelRoom}
-                      onChange={(e) => setHostelRoom(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg glass-input text-xs"
+                      readOnly
+                      className="w-full px-3 py-2 rounded-lg glass-input text-xs opacity-75 cursor-not-allowed select-none bg-slate-950/20"
                       required
                     />
                   </div>
